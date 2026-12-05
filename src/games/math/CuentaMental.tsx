@@ -4,6 +4,8 @@ import controlStyles from "../reaction/ReactionControls.module.scss";
 import { BETWEEN_BLOCK_COUNTDOWN_SECONDS, BLOCK_SIZE_OPTIONS, START_COUNTDOWN_SECONDS, SPEED_LEVELS, levelToIntervalMs } from "./utils";
 import { useRegisterControlsPortal } from "../../contexts/controlsPortal";
 import { MathProgressBar } from "./components/MathProgressBar";
+import { SignedIntegerInput } from "./components/SignedIntegerInput";
+import { parseSignedInteger } from "./signedInteger";
 import { Modal } from "../../components/ui/Modal";
 
 interface MathGameProps {
@@ -189,8 +191,8 @@ export function CuentaMental({ running, onTimeout }: MathGameProps) {
   };
 
   const evaluateAnswer = (): number | null => {
-    const guess = Number(inputValue.trim());
-    if (Number.isNaN(guess)) {
+    const guess = parseSignedInteger(inputValue);
+    if (guess === null) {
       setFeedback("Introduce un numero valido para continuar.");
       return null;
     }
@@ -261,11 +263,9 @@ export function CuentaMental({ running, onTimeout }: MathGameProps) {
 
         {phase === "answer" && (
           <div className={styles.inputRow}>
-            <input
-              type="number"
-              inputMode="numeric"
+            <SignedIntegerInput
               value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
+              onChange={setInputValue}
               placeholder="Cuenta acumulada"
             />
             <div className={styles.responseButtons}>

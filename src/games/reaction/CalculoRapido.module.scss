@@ -10,3 +10,9 @@
   color: #fefefe;
   text-shadow: 0 0 18px rgba(255, 255, 255, 0.4);
 }
+
+@media (max-width: 520px) {
+  div.answerBoard {
+    min-height: clamp(150px, 26dvh, 240px);
+  }
+}

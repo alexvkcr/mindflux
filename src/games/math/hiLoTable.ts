@@ -1,4 +1,5 @@
 import { getCardValue } from './hiLoCards.ts';
+import { parseSignedInteger } from './signedInteger.ts';
 
 export const SEATS = [
   { id: 'bottom', label: 'Inferior', angle: 0 },
@@ -27,11 +28,7 @@ export function normalizeTableCount(draft: string, previous: number): number {
   const value = Number(draft);
   return Number.isFinite(value) ? Math.min(10, Math.max(1, Math.round(value))) : previous;
 }
-export function parseHiLoAnswer(draft: string): number | null {
-  if (!/^[+-]?\d+$/.test(draft.trim())) return null;
-  const value = Number(draft);
-  return Number.isSafeInteger(value) ? value : null;
-}
+export const parseHiLoAnswer = parseSignedInteger;
 export function toggleSeat(seats: Seat[], seat: Seat): Seat[] {
   if (seats.includes(seat)) return seats.length > 1 ? seats.filter(value => value !== seat) : seats;
   return SEATS.map(value => value.id).filter(value => value === seat || seats.includes(value));

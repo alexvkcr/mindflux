@@ -103,3 +103,11 @@ la ejecución y el rechazo de archivos vacíos, extensiones incorrectas, binario
 renombrados, codificación inválida y controles después de un prefijo de texto.
 Carga un archivo de exactamente 10 MiB en los tres juegos y verifica el avance,
 la paginación de la lectura guiada, el exceso de tamaño y la eliminación del TXT.
+
+Para comprobar los controles móviles de Cuenta mental, Cálculo rápido y Reflejo rápido, con Playwright Chromium y WebKit instalados:
+
+```powershell
+node tests/browser/mobile-reaction.mjs
+```
+
+La prueba cubre el signo negativo, el rechazo de respuestas vacías, los botones Z/X, toques anticipados, el fallback touchstart, respuestas duplicadas y la tecla 0 en perfiles móviles Android/iPhone. La emulación no sustituye una prueba en dispositivos físicos.

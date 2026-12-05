@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { useRegisterControlsPortal } from '../../contexts/controlsPortal';
 import { Modal } from '../../components/ui/Modal';
 import { MathProgressBar } from './components/MathProgressBar';
+import { SignedIntegerInput } from './components/SignedIntegerInput';
 import { SHOE_OPTIONS } from './hiLoCards';
 import { DEFAULT_TABLE_CONFIG, EXPOSURE_OPTIONS, GAP_OPTIONS, SEATS, layoutTable, normalizeTableCount, toggleSeat } from './hiLoTable';
 import type { TableConfig } from './hiLoTable';
@@ -141,8 +142,7 @@ export function MesaHiLo({ running, onTimeout }: { running: boolean; boardW: num
         {view.phase === 'gap' && <p>Pausa entre mesas</p>}
         {view.phase === 'answer' && <div className={common.inputRow}>
           <label htmlFor="table-count">Cuenta Hi-Lo acumulada</label>
-          <input id="table-count" type="text" inputMode="text" autoComplete="off" spellCheck={false} placeholder="Cuenta Hi-Lo"
-            value={answer} onChange={event => setAnswer(event.target.value)} />
+          <SignedIntegerInput id="table-count" placeholder="Cuenta Hi-Lo" value={answer} onChange={setAnswer} />
           <div className={common.responseButtons}>
             <button type="button" onClick={() => session.current?.giveUp()}>No lo sé</button>
             <button type="button" onClick={() => submit(false)}>Lo sé y quiero continuar</button>

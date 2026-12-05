@@ -1,0 +1,30 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 320px);
+}
+
+.row input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sign {
+  flex: 0 0 56px;
+  min-height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: #394454;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sign[aria-pressed="true"] {
+  background: #1769aa;
+}

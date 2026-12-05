@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type PointerEvent, type TouchEvent } from "react";
 import { CountdownSemaphore } from "./components/CountdownSemaphore";
 import { useReactionSequence } from "./hooks/useReactionSequence";
 import styles from "./ReactionGame.module.scss";
@@ -16,7 +16,6 @@ const WAIT_RANGE_MS: [number, number] = [1000, 5000];
 
 export function ReflejoRapido({ running, onTimeout }: ReflejoRapidoProps) {
   const [explanationOpen, setExplanationOpen] = useState(false);
-  const [stimulusVisible, setStimulusVisible] = useState(false);
 
   const {
     attempt,
@@ -31,29 +30,21 @@ export function ReflejoRapido({ running, onTimeout }: ReflejoRapidoProps) {
     running,
     paused: explanationOpen,
     waitRangeMs: WAIT_RANGE_MS,
-    onStimulus: () => setStimulusVisible(true),
     onFinished: () => onTimeout()
   });
 
-  useEffect(() => {
-    if (phase !== "stimulus") {
-      setStimulusVisible(false);
-    }
-  }, [phase]);
-
   const handleStimulusResponse = useCallback(() => {
-    if (!awaitingResponse || phase !== "stimulus" || explanationOpen) {
+    if (!running || !awaitingResponse || phase !== "stimulus" || explanationOpen) {
       return false;
     }
-    setStimulusVisible(false);
     registerResponse({ success: true, label: "Correcto" });
     return true;
-  }, [awaitingResponse, explanationOpen, phase, registerResponse]);
+  }, [awaitingResponse, explanationOpen, phase, registerResponse, running]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const isZeroKey = event.code === "Digit0" || event.code === "Numpad0";
-      if (!isZeroKey) {
+      if (!isZeroKey || event.repeat) {
         return;
       }
       if (handleStimulusResponse()) {
@@ -70,9 +61,15 @@ export function ReflejoRapido({ running, onTimeout }: ReflejoRapidoProps) {
   }, [handleStimulusResponse]);
 
   const handleBoardPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (handleStimulusResponse()) {
+    if (event.isPrimary && event.button === 0 && handleStimulusResponse()) {
       event.preventDefault();
     }
+  };
+
+  // Safari can deliver touchstart even when pointerdown is missing. The sequence
+  // consumes its awaiting-response ref synchronously, so both events count once.
+  const handleBoardTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    if (event.touches.length === 1) handleStimulusResponse();
   };
 
   const progressLabel = attempt > 0 ? `Intento ${Math.min(attempt, totalAttempts)}/${totalAttempts}` : `Listo para ${totalAttempts} intentos`;
@@ -115,9 +112,10 @@ export function ReflejoRapido({ running, onTimeout }: ReflejoRapidoProps) {
       <div
         className={`${styles.board} ${circleStyles.tapBoard}`}
         onPointerDown={handleBoardPointerDown}
+        onTouchStart={handleBoardTouchStart}
         aria-label="Area de respuesta del reflejo rapido"
       >
-        {stimulusVisible && <div className={circleStyles.circle} />}
+        {phase === "stimulus" && awaitingResponse && <div className={circleStyles.circle} data-reflex-stimulus />}
         {!running && phase === "idle" && (
           <p className={styles.helperText}>Pulsa "Arranque" para comenzar.</p>
         )}
