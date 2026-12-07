@@ -42,8 +42,10 @@ Pruebas visuales y de integración: [tests/browser/README.md](tests/browser/READ
 En Movimiento del ojo, Celdas alterna un círculo entre dos columnas de veinte
 celdas (horizontal) o dos filas de veinte celdas (vertical). Distancia regula
 la separación entre ambos lados y Velocidad conserva los diecinueve niveles
-de la categoría. El salto secundario es fijo entre 1 y 5 posiciones o aleatorio
-en un rango de 0 a 5; su dirección se sortea y rebota en los extremos.
+de la categoría. El salto secundario es fijo entre 1 y 10 posiciones o aleatorio
+en un rango de 0 a 10. Su dirección se sortea; si el salto completo no cabe,
+se invierte antes de saltar. Así, elegir cinco posiciones siempre desplaza
+exactamente cinco celdas, incluso cerca de los extremos.
 
 La velocidad aleatoria elige un intervalo de milisegundos dentro de los límites
 seleccionados (150–700 ms). Restablecer devuelve solo esos límites a 150 y 700.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CELL_COUNT, DEFAULT_CONFIG, TIME_OPTIONS, DURATION_OPTIONS, computeLayout, createSession,
-  nextInterval, nextPosition, normalizeConfig, reflectIndex } from '../src/games/eye-movement/Celdas/engine.ts';
+import { CELL_COUNT, MAX_JUMP, DEFAULT_CONFIG, TIME_OPTIONS, DURATION_OPTIONS, computeLayout, createSession,
+  nextInterval, nextPosition, normalizeConfig } from '../src/games/eye-movement/Celdas/engine.ts';
 import { EYE_MOVEMENT_MAX_LEVEL, getIntervalMs } from '../src/games/utils/speed.ts';
 
 function clock() {
@@ -32,28 +32,30 @@ function setup(patch = {}) {
   return { timer, session, updates, finishes: () => finishes };
 }
 
-test('every fixed jump alternates sides and reflects exact steps at every cell and boundary', () => {
-  for (let index = 0; index < CELL_COUNT; index++) for (const side of [0, 1]) {
-    for (let jump = 1; jump <= 5; jump++) for (const direction of [-1, 1]) {
-      let expected = index, step = direction;
-      for (let i = 0; i < jump; i++) {
-        if (expected + step < 0 || expected + step >= CELL_COUNT) step *= -1;
-        expected += step;
+test('all fixed jumps move exactly the selected distance in both orientations, including at boundaries', () => {
+  assert.equal(MAX_JUMP, 10);
+  for (const orientation of ['horizontal', 'vertical']) {
+    for (let index = 0; index < CELL_COUNT; index++) for (const side of [0, 1]) {
+      for (let jump = 1; jump <= MAX_JUMP; jump++) for (const pick of [0, 0.99]) {
+        const actual = nextPosition({ side, index }, { ...DEFAULT_CONFIG, orientation, jump }, () => pick);
+        assert.equal(Math.abs(actual.index - index), jump);
+        assert.equal(actual.side, 1 - side);
+        assert.ok(actual.index >= 0 && actual.index < CELL_COUNT);
       }
-      const actual = nextPosition({ side, index }, { ...DEFAULT_CONFIG, jump }, () => direction < 0 ? 0 : 0.99);
-      assert.deepEqual(actual, { side: 1 - side, index: expected });
     }
   }
-  assert.equal(reflectIndex(18, 3), 17); // Human numbering: 19 -> 20 -> 19 -> 18.
+  // Regression: a five-cell jump near the end used to reflect to just one cell away.
+  assert.deepEqual(nextPosition({ side: 0, index: 17 }, { ...DEFAULT_CONFIG, jump: 5 }, () => 0.99), { side: 1, index: 12 });
+  assert.deepEqual(nextPosition({ side: 1, index: 2 }, { ...DEFAULT_CONFIG, jump: 5 }, () => 0), { side: 0, index: 7 });
 });
 
 test('random amplitudes include both selected endpoints, allow zero and never leave the board', () => {
-  for (let min = 0; min <= 5; min++) for (let max = min; max <= 5; max++) {
+  for (let min = 0; min <= MAX_JUMP; min++) for (let max = min; max <= MAX_JUMP; max++) {
     for (let index = 0; index < CELL_COUNT; index++) for (const pick of [0, 0.99999]) {
       const config = { ...DEFAULT_CONFIG, jump: 'random', jumpMin: min, jumpMax: max };
       const values = [pick, 0.99];
       const actual = nextPosition({ side: 0, index }, config, () => values.shift());
-      assert.equal(actual.index, reflectIndex(index, pick === 0 ? min : max));
+      assert.equal(Math.abs(actual.index - index), pick === 0 ? min : max);
       assert.equal(actual.side, 1);
       assert.ok(actual.index >= 0 && actual.index < CELL_COUNT);
     }
@@ -69,6 +71,21 @@ test('configuration protects fixed zero, invalid bounds and durations, and retai
   assert.equal(config.distance, 9);
   assert.equal(config.durationSeconds, 30);
   assert.equal(normalizeConfig({ ...DEFAULT_CONFIG, speed: 500 }).speed, EYE_MOVEMENT_MAX_LEVEL);
+  assert.equal(normalizeConfig({ ...DEFAULT_CONFIG, jump: 11 }).jump, 10);
+  assert.equal(normalizeConfig({ ...DEFAULT_CONFIG, jumpMin: 20, jumpMax: 30 }).jumpMin, 10);
+  assert.equal(normalizeConfig({ ...DEFAULT_CONFIG, jumpMin: 20, jumpMax: 30 }).jumpMax, 10);
+});
+
+test('whole sessions preserve the selected fixed distance on every actual jump', () => {
+  for (const orientation of ['horizontal', 'vertical']) for (const jump of [5, 10]) {
+    const { timer, session, updates } = setup({ orientation, jump, durationSeconds: 30 });
+    session.start(); timer.advance(30000);
+    const playing = updates.filter(state => state.phase === 'playing');
+    for (let i = 1; i < playing.length; i++) {
+      assert.equal(Math.abs(playing[i].position.index - playing[i - 1].position.index), jump);
+      assert.notEqual(playing[i].position.side, playing[i - 1].position.side);
+    }
+  }
 });
 
 test('speed levels are preserved and random timing respects inclusive bounds including 200 ms', () => {

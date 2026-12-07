@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { EYE_MOVEMENT_MAX_LEVEL, getIntervalMs } from "../../utils/speed";
-import { DURATION_OPTIONS, REST_OPTIONS, TIME_OPTIONS, normalizeConfig, type Config } from "./engine";
+import { DURATION_OPTIONS, MAX_JUMP, REST_OPTIONS, TIME_OPTIONS, normalizeConfig, type Config } from "./engine";
 import styles from "./Celdas.module.scss";
 
 const integers = (min: number, max: number) => Array.from({ length: max - min + 1 }, (_, index) => min + index);
@@ -28,7 +28,7 @@ export function CellsControls({ config, disabled, onChange }: {
         {options(integers(1, 9))}
       </Select>
       <Select label="Salto" value={config.jump} onChange={value => change({ jump: value === "random" ? "random" : Number(value) })}>
-        {integers(1, 5).map(value => <option key={value} value={value}>{value} {value === 1 ? "posición" : "posiciones"}</option>)}
+        {integers(1, MAX_JUMP).map(value => <option key={value} value={value}>{value} {value === 1 ? "posición" : "posiciones"}</option>)}
         <option value="random">Aleatorio</option>
       </Select>
       <Select label="Velocidad" value={config.speed} onChange={value => change({ speed: value === "random" ? "random" : Number(value) })}>
@@ -48,7 +48,7 @@ export function CellsControls({ config, disabled, onChange }: {
         {options(integers(0, config.jumpMax))}
       </Select>
       <Select label="Salto máximo" value={config.jumpMax} onChange={value => change({ jumpMax: Number(value) })}>
-        {options(integers(config.jumpMin, 5))}
+        {options(integers(config.jumpMin, MAX_JUMP))}
       </Select>
     </div>}
     {config.speed === "random" && <div className={styles.rangeGroup}>

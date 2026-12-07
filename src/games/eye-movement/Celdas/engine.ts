@@ -1,6 +1,8 @@
 import { EYE_MOVEMENT_MAX_LEVEL, getIntervalMs } from "../../utils/speed.ts";
 
 export const CELL_COUNT = 20;
+// Every cell must have room for the entire jump in at least one direction.
+export const MAX_JUMP = Math.floor(CELL_COUNT / 2);
 export const TIME_OPTIONS = [150, 175, 200, 225, 250, 275, 300, 325, 350, 400, 450, 500, 550, 600, 650, 700] as const;
 export const DURATION_OPTIONS = [5, 10, 15, 20, 25, 30] as const;
 export const REST_OPTIONS = [1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000] as const;
@@ -22,7 +24,7 @@ export interface Config {
 }
 
 export const DEFAULT_CONFIG: Config = {
-  orientation: "horizontal", distance: 3, jump: 1, jumpMin: 0, jumpMax: 5,
+  orientation: "horizontal", distance: 3, jump: 1, jumpMin: 0, jumpMax: MAX_JUMP,
   speed: 3, timeMin: 150, timeMax: 700, mode: "continuous", durationSeconds: 30,
   jumpsPerBlock: 3, restMs: 2000, blocks: 5,
 };
@@ -32,13 +34,13 @@ const bounded = (value: number, min: number, max: number, fallback: number) =>
 const option = (value: number, options: readonly number[], fallback: number) => options.includes(value) ? value : fallback;
 
 export function normalizeConfig(config: Config): Config {
-  const jumpMin = bounded(config.jumpMin, 0, 5, 0);
+  const jumpMin = bounded(config.jumpMin, 0, MAX_JUMP, 0);
   const timeMin = option(config.timeMin, TIME_OPTIONS, 150);
   return {
     orientation: config.orientation === "vertical" ? "vertical" : "horizontal",
     distance: bounded(config.distance, 1, 9, 3),
-    jump: config.jump === "random" ? "random" : bounded(config.jump, 1, 5, 1),
-    jumpMin, jumpMax: Math.max(jumpMin, bounded(config.jumpMax, 0, 5, 5)),
+    jump: config.jump === "random" ? "random" : bounded(config.jump, 1, MAX_JUMP, 1),
+    jumpMin, jumpMax: Math.max(jumpMin, bounded(config.jumpMax, 0, MAX_JUMP, MAX_JUMP)),
     speed: config.speed === "random" ? "random" : bounded(config.speed, 1, EYE_MOVEMENT_MAX_LEVEL, 3),
     timeMin, timeMax: Math.max(timeMin, option(config.timeMax, TIME_OPTIONS, 700)),
     mode: config.mode === "blocks" ? "blocks" : "continuous",
@@ -53,17 +55,14 @@ export interface Position { side: 0 | 1; index: number }
 export const randomInteger = (min: number, max: number, random: () => number) =>
   min + Math.min(max - min, Math.max(0, Math.floor(random() * (max - min + 1))));
 
-export function reflectIndex(index: number, displacement: number): number {
-  const last = CELL_COUNT - 1;
-  const period = last * 2;
-  const wrapped = ((index + displacement) % period + period) % period;
-  return wrapped <= last ? wrapped : period - wrapped;
-}
-
 export function nextPosition(position: Position, config: Config, random: () => number = Math.random): Position {
   const steps = config.jump === "random" ? randomInteger(config.jumpMin, config.jumpMax, random) : config.jump;
   const direction = random() < 0.5 ? -1 : 1;
-  return { side: position.side === 0 ? 1 : 0, index: reflectIndex(position.index, steps * direction) };
+  const candidate = position.index + steps * direction;
+  // Reverse the whole jump before a boundary, rather than reflecting leftover
+  // steps, which could turn a fixed five-cell jump into a one-cell movement.
+  const index = candidate >= 0 && candidate < CELL_COUNT ? candidate : position.index - steps * direction;
+  return { side: position.side === 0 ? 1 : 0, index };
 }
 
 export function nextInterval(config: Config, random: () => number = Math.random): number {
