@@ -34,7 +34,9 @@
 .progress { min-height: 26px; color: vars.$text-dim; font-weight: 600; }
 
 .pair {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
@@ -50,7 +52,7 @@
   overflow: hidden;
 }
 .word {
-  flex: 0 0 auto;
+  min-width: 0;
   white-space: nowrap;
   font-family: 'Segoe UI', Roboto, Arial, sans-serif;
   font-size: var(--word-font-size, clamp(1.15rem, 3vw, 2rem));
@@ -58,6 +60,10 @@
   letter-spacing: .02em;
   line-height: 1.25;
 }
+.leftWord { text-align: right; }
+.rightWord { text-align: left; }
+.measure { position: absolute; visibility: hidden; width: max-content; pointer-events: none; }
+.countdown { position: absolute; inset: 0; display: grid; place-items: center; }
 .instruction { min-height: 30px; margin: 18px 0 10px; font-weight: 600; }
 .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .actions button {

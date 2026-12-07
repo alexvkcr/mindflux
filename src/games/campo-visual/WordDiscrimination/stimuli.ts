@@ -6,9 +6,9 @@ export const CHANGE_KINDS = ["substitution", "transposition", "accent", "deletio
 export type ChangeKind = typeof CHANGE_KINDS[number];
 export type Challenge = ChangeKind | "all";
 export const CHALLENGES: readonly Challenge[] = [...CHANGE_KINDS, "all"];
-export const EXPOSURE_MS = [1600, 1400, 1200, 1000, 850, 700, 650, 600, 550, 500, 450, 400, 350, 325, 300, 290, 280, 270, 260, 250] as const;
+export const EXPOSURE_MS = [1600, 1400, 1200, 1000, 850, 700, 650, 600, 550, 500, 450, 400, 350, 325, 300, 275, 250, 225, 200, 175, 150] as const;
 export type ExposureMs = typeof EXPOSURE_MS[number];
-export const SESSION_LENGTHS = [10, 20, 30, 40] as const;
+export const SESSION_LENGTHS = [10, 20, 25, 30, 35, 40] as const;
 export type SessionLength = typeof SESSION_LENGTHS[number];
 export const WORD_DISTANCES = [8, 16, 32, 64, 96] as const;
 export type WordDistance = typeof WORD_DISTANCES[number];
@@ -119,7 +119,9 @@ export function createSession(config: SessionConfig, random: () => number = Math
   const pool = WORDS_BY_SYLLABLES[config.syllables];
   if (pool.length < config.comparisons) throw new Error("Insufficient words for session");
   const words = shuffle([...pool], random).slice(0, config.comparisons);
-  const answers = shuffle(Array.from({ length: config.comparisons }, (_, i): Judgment => i < config.comparisons / 2 ? "same" : "different"), random);
+  // For odd lengths, randomly give either answer the single extra comparison.
+  const sameCount = Math.floor(config.comparisons / 2) + (config.comparisons % 2 ? Number(random() < 0.5) : 0);
+  const answers = shuffle(Array.from({ length: config.comparisons }, (_, i): Judgment => i < sameCount ? "same" : "different"), random);
   return answers.map((answer, i) => answer === "same"
     ? { left: words[i], right: words[i], answer, change: null, changes: [], alteredSide: null }
     : createDifferent(words[i], config.challenge, random));

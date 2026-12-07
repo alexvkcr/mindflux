@@ -20,6 +20,7 @@ export function WordDiscrimination({ running, onTimeout }: { running: boolean; o
   const [config, setConfig] = useState<SessionConfig>(DEFAULT_CONFIG);
   const [sessionConfig, setSessionConfig] = useState<SessionConfig>(DEFAULT_CONFIG);
   const pairRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLSpanElement>(null);
   const displayConfig = running ? sessionConfig : config;
   const [phase, setPhase] = useState<Phase>("idle");
   const [countdownStage, setCountdownStage] = useState(3);
@@ -72,27 +73,39 @@ export function WordDiscrimination({ running, onTimeout }: { running: boolean; o
     return () => window.clearTimeout(timerRef.current);
   }, [phase, current, sessionConfig.exposureMs, running, changePhase]);
 
-  // Measure the actual glyph widths so the pair stays on one line even on narrow phones.
+  // Fit every word in the entire session to an equal-width slot. Never resize
+  // or recenter the pair based on the currently displayed word or its mask.
   useLayoutEffect(() => {
     const pair = pairRef.current;
-    if (!pair) return;
+    const probe = measureRef.current;
+    if (!pair || !probe) return;
+    const texts = [...new Set(["••••••", ...session.flatMap(stimulus => [stimulus.left, stimulus.right])])];
     const fit = () => {
       pair.style.removeProperty("--word-font-size");
-      const words = Array.from(pair.querySelectorAll<HTMLElement>("[data-word]"));
-      if (!words.length) return;
       const style = window.getComputedStyle(pair);
-      const available = pair.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - parseFloat(style.columnGap);
-      const total = words.reduce((width, word) => width + word.getBoundingClientRect().width, 0);
-      if (total > available && available > 0) {
-        const baseSize = parseFloat(window.getComputedStyle(words[0]).fontSize);
-        pair.style.setProperty("--word-font-size", Math.max(1, baseSize * available / total * 0.98) + "px");
+      const available = (pair.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - parseFloat(style.columnGap)) / 2;
+      let widest = 0;
+      for (const text of texts) {
+        probe.textContent = text;
+        widest = Math.max(widest, probe.getBoundingClientRect().width);
+      }
+      probe.textContent = "";
+      if (widest > available && available > 0) {
+        const baseSize = parseFloat(window.getComputedStyle(probe).fontSize);
+        pair.style.setProperty("--word-font-size", Math.max(1, baseSize * available / widest * 0.98) + "px");
       }
     };
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(pair);
-    return () => observer.disconnect();
-  }, [phase, current, displayConfig.distance]);
+    window.addEventListener("resize", fit);
+    document.fonts.addEventListener("loadingdone", fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", fit);
+      document.fonts.removeEventListener("loadingdone", fit);
+    };
+  }, [session, displayConfig.distance]);
 
   const respond = useCallback((judgment: Judgment) => {
     if (phaseRef.current !== "answer" || !current || !running) return;
@@ -161,10 +174,10 @@ export function WordDiscrimination({ running, onTimeout }: { running: boolean; o
         {phase === "idle" ? "Pulsa Arranque para comenzar" : phase === "countdown" ? `Empieza en ${countdownStage}` : `Comparación ${index + 1} de ${session.length}`}
       </div>
       <div ref={pairRef} className={styles.pair} style={{ columnGap: displayConfig.distance }} aria-label={phase === "exposure" ? "Palabras visibles" : "Palabras ocultas"}>
-        {phase === "countdown" ? <CountdownSemaphore stage={countdownStage} /> : <>
-          <span data-word className={styles.word} aria-label="Primera palabra">{phase === "exposure" ? current?.left : "••••••"}</span>
-          <span data-word className={styles.word} aria-label="Segunda palabra">{phase === "exposure" ? current?.right : "••••••"}</span>
-        </>}
+        <span ref={measureRef} className={`${styles.word} ${styles.measure}`} aria-hidden="true" />
+        <span data-word className={`${styles.word} ${styles.leftWord}`} aria-label="Primera palabra">{phase === "countdown" ? "" : phase === "exposure" ? current?.left : "••••••"}</span>
+        <span data-word className={`${styles.word} ${styles.rightWord}`} aria-label="Segunda palabra">{phase === "countdown" ? "" : phase === "exposure" ? current?.right : "••••••"}</span>
+        {phase === "countdown" && <div className={styles.countdown}><CountdownSemaphore stage={countdownStage} /></div>}
       </div>
       <p className={styles.instruction} aria-live="polite">
         {phase === "countdown" ? "Prepárate" : phase === "exposure" ? "Observa las dos palabras" : phase === "answer" ? "¿Eran iguales o diferentes?" : phase === "feedback"

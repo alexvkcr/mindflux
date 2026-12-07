@@ -17,8 +17,8 @@ test('curated corpus contains at least 40 unique normalized words per syllable c
 });
 
 test('exposures, lengths, distances and defaults match independent settings', () => {
-  assert.deepEqual(EXPOSURE_MS, [1600,1400,1200,1000,850,700,650,600,550,500,450,400,350,325,300,290,280,270,260,250]);
-  assert.deepEqual(SESSION_LENGTHS, [10,20,30,40]);
+  assert.deepEqual(EXPOSURE_MS, [1600,1400,1200,1000,850,700,650,600,550,500,450,400,350,325,300,275,250,225,200,175,150]);
+  assert.deepEqual(SESSION_LENGTHS, [10,20,25,30,35,40]);
   assert.deepEqual(WORD_DISTANCES, [8,16,32,64,96]);
   assert.deepEqual(DEFAULT_CONFIG, { exposureMs:1600, comparisons:10, syllables:3, challenge:'all', distance:32 });
 });
@@ -82,7 +82,7 @@ test('sessions are balanced with no repeated base words across all configuration
     const config = { ...DEFAULT_CONFIG, syllables, comparisons, challenge };
     const rounds = createSession(config, seeded(syllables * 100 + comparisons));
     assert.equal(rounds.length, comparisons);
-    assert.equal(rounds.filter(round => round.answer === 'same').length, comparisons / 2);
+    assert.ok(Math.abs(rounds.filter(round => round.answer === 'same').length - comparisons / 2) <= 0.5);
     assert.equal(new Set(rounds.map(round => round.alteredSide === 'left' ? round.right : round.left)).size, comparisons);
     for (const round of rounds) {
       const original = round.alteredSide === 'left' ? round.right : round.left;
@@ -91,6 +91,16 @@ test('sessions are balanced with no repeated base words across all configuration
       assert.equal(round.left === round.right, round.answer === 'same');
       if (round.answer === 'different' && challenge !== 'all') assert.deepEqual(round.changes, [challenge]);
     }
+  }
+});
+test('odd sessions randomly assign the extra comparison to either answer', () => {
+  for (const comparisons of [25, 35]) {
+    const counts = new Set();
+    for (let seed = 0; seed < 100; seed++) {
+      const rounds = createSession({ ...DEFAULT_CONFIG, comparisons }, seeded(seed));
+      counts.add(rounds.filter(round => round.answer === 'same').length);
+    }
+    assert.deepEqual([...counts].sort((a, b) => a - b), [Math.floor(comparisons / 2), Math.ceil(comparisons / 2)]);
   }
 });
 test('exposure and separation do not change generated stimuli', () => {
