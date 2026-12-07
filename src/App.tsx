@@ -55,11 +55,15 @@ function App() {
         next.category !== undefined &&
         next.category !== prev.category &&
         (prev.category === "memory" || next.category === "memory");
+      const changesCells =
+        (prev.game === "cells" || next.game === "cells") &&
+        ((next.game !== undefined && next.game !== prev.game) ||
+          (next.category !== undefined && next.category !== prev.category));
 
       return {
         ...prev,
         ...next,
-        ...(changesMemoryCategory ? { running: false } : {})
+        ...(changesMemoryCategory || changesCells ? { running: false } : {})
       };
     });
   };

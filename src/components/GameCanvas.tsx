@@ -3,6 +3,7 @@ import type { ControlsState } from "./ControlsBar";
 import { EyeMovementBasic } from "../games/eye-movement/Basic";
 import { EyeMovementIsoDistance } from "../games/eye-movement/IsoDistance";
 import { EyeMovementIsoRhythm } from "../games/eye-movement/IsoRhythm";
+import { Celdas } from "../games/eye-movement/Celdas/Celdas";
 import { ReadingExercise } from "../games/speed-reading/ReadingExercise";
 import { DobleNumero } from "../games/campo-visual/DobleNumero/DobleNumero";
 import { SchulteTable } from "../games/campo-visual/SchulteTable/SchulteTable";
@@ -79,7 +80,9 @@ export function GameCanvas({
   }, [onChange]);
 
   const isReadingGame = controls.category === "speedReading";
+  const isCellsGame = controls.category === "eyeMovement" && controls.game === "cells";
   const shouldGrowWithContent =
+    isCellsGame ||
     controls.category === "visualField" ||
     controls.category === "math" ||
     controls.category === "reactionTime" ||
@@ -95,7 +98,7 @@ export function GameCanvas({
 
   const boardStyle: CSSProperties = { width: isReadingGame ? "100%" : boardW };
   if (shouldGrowWithContent) {
-    if (controls.category !== "memory" && !isReadingGame) {
+    if (controls.category !== "memory" && !isReadingGame && !isCellsGame) {
       boardStyle.minHeight = boardH;
     }
   } else {
@@ -105,6 +108,7 @@ export function GameCanvas({
   return (
     <section ref={wrapRef} className={`${styles.wrap} ${isReadingGame ? styles.readingWrap : ""}`}>
       <div className={boardClassName} style={boardStyle}>
+        {isCellsGame && <Celdas running={controls.running} onFinished={handleTimeout} />}
         {controls.category === "eyeMovement" && (
           controls.game === "basic" ? (
             <EyeMovementBasic

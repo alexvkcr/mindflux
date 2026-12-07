@@ -20,6 +20,7 @@
     },
     games: {
       basic: "Basico",
+      cells: "Celdas",
       isoDistance: "Seguimiento Isodistancia",
       isoRhythm: "Ritmo Isom\u00e9trico",
       fixedReading: "Lectura Fija",

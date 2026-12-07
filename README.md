@@ -36,3 +36,24 @@ como `.txt` se rechazan sin sustituir el texto cargado anteriormente.
 
 Verificación del cálculo y del temporizador: `npm run test:reading`.
 Pruebas visuales y de integración: [tests/browser/README.md](tests/browser/README.md).
+
+## Celdas
+
+En Movimiento del ojo, Celdas alterna un círculo entre dos columnas de veinte
+celdas (horizontal) o dos filas de veinte celdas (vertical). Distancia regula
+la separación entre ambos lados y Velocidad conserva los diecinueve niveles
+de la categoría. El salto secundario es fijo entre 1 y 5 posiciones o aleatorio
+en un rango de 0 a 5; su dirección se sortea y rebota en los extremos.
+
+La velocidad aleatoria elige un intervalo de milisegundos dentro de los límites
+seleccionados (150–700 ms). Restablecer devuelve solo esos límites a 150 y 700.
+Una sesión continua dura 5, 10, 15, 20, 25 o 30 segundos. Por bloques permite
+elegir saltos, descanso y número de bloques: cuenta movimientos efectivos,
+conserva la exposición del último círculo y descansa solo entre bloques.
+
+El entrenamiento ocupa la pantalla completa y se cierra con Alto o Escape.
+Ocultar la pestaña pausa el intervalo, el descanso y la duración restante.
+Los cambios de tamaño conservan la posición lógica; el círculo se adapta a la
+celda para que siempre quepan las cuarenta posiciones sin desplazamiento.
+
+Motor y reloj simulado: `node --experimental-strip-types --test tests/cells.test.mjs`.

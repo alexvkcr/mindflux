@@ -11,6 +11,7 @@ export type GameKey =
   | "basic"
   | "isoDistance"
   | "isoRhythm"
+  | "cells"
   | "fixedReading"
   | "columnReading"
   | "guidedReading"
@@ -44,7 +45,7 @@ export type ControlsState = {
 };
 
 const CATEGORY_GAMES: Record<CategoryKey, GameKey[]> = {
-  eyeMovement: ["basic", "isoDistance", "isoRhythm"],
+  eyeMovement: ["basic", "isoDistance", "isoRhythm", "cells"],
   speedReading: ["fixedReading", "columnReading", "guidedReading"],
   visualField: ["doubleNumber", "schulteTable", "schulteContinuous", "wordDiscrimination"],
   reactionTime: ["quickReflex", "quickMath", "grammarMatch"],
@@ -99,6 +100,7 @@ export function ControlsBar(props: {
   const isEyeMovement = state.category === "eyeMovement";
   const isIsoDistance = effectiveGame === "isoDistance";
   const isIsoRhythm = effectiveGame === "isoRhythm";
+  const isCells = isEyeMovement && effectiveGame === "cells";
   const usesDistanceSelector = isIsoDistance || isIsoRhythm;
   const isVisualFieldCategory = state.category === "visualField";
   const isReactionCategory = state.category === "reactionTime";
@@ -159,7 +161,7 @@ export function ControlsBar(props: {
         </div>
       )}
 
-      {!isSpeedReading && !isVisualFieldCategory && !isReactionCategory && !isMathCategory && !isMemoryCategory && (
+      {!isCells && !isSpeedReading && !isVisualFieldCategory && !isReactionCategory && !isMathCategory && !isMemoryCategory && (
         <div className={styles.level}>
           <label className={styles.label}>
             {t.controls.levelLabel}: {normalizedLevel}
