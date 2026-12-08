@@ -75,7 +75,7 @@ export function ReadingControls({
               {option.label}
             </option>
           ))}
-          {customTextName && <option value="custom">TXT: {customTextName}</option>}
+          {customTextName && <option value="custom">Texto propio: {customTextName}</option>}
         </select>
       </label>
 

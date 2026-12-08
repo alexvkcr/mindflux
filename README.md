@@ -27,12 +27,17 @@ y Siguiente y conserva la pausa al navegar. Cerrar o pulsar Escape detiene el
 ejercicio y restaura el scroll. Solo se renderiza la página actual, también para
 TXT grandes. Termina al acabar el texto, sin límite de 30 o 45 segundos.
 
-Los tres ejercicios permiten cargar un TXT propio de hasta 10 MB (10 MiB), que
+Los tres ejercicios permiten cargar un TXT propio o pegar texto de hasta 10 MB (10 MiB), que
 queda disponible al cambiar de juego durante la sesión. Se procesa en el
 navegador. Se admiten UTF-8 y UTF-16 con BOM; se revisa el contenido completo con
 decodificación estricta, firmas de otros formatos y detección de caracteres de
 control. Los archivos vacíos, binarios o documentos de otro formato renombrados
 como `.txt` se rechazan sin sustituir el texto cargado anteriormente.
+
+«Pegar texto» abre un campo nativo para Ctrl+V, Cmd+V o el menú Pegar del móvil.
+El texto se prepara sin mostrar el documento completo; «Usar texto» lo selecciona
+para los tres lectores y «Cancelar» conserva el texto anterior. No se lee el
+portapapeles automáticamente ni se guarda el contenido fuera de la sesión.
 
 Verificación del cálculo y del temporizador: `npm run test:reading`.
 Pruebas visuales y de integración: [tests/browser/README.md](tests/browser/README.md).

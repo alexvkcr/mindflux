@@ -11,6 +11,25 @@ function checkSize(size: number) {
   if (size === 0) throw new Error("El archivo está vacío.");
 }
 
+function validateTextContent(text: string) {
+  // eslint-disable-next-line no-control-regex -- Reject binary control characters while preserving paragraphs and tabs.
+  if (/[\u0000-\u0008\u000b\u000e-\u001f\u007f-\u009f]/u.test(text)) {
+    throw new Error("El texto contiene caracteres de control o datos binarios.");
+  }
+  if (!text.trim()) throw new Error("El archivo no contiene texto para leer.");
+}
+
+export function readPastedText(text: string): CustomReadingText {
+  if (!text.trim()) throw new Error("No hay texto para leer. Pega un texto primero.");
+  // A string longer than the byte limit cannot fit in UTF-8. Avoid allocating
+  // another large buffer in that case, and check actual bytes for Unicode.
+  if (text.length > MAX_TEXT_FILE_BYTES) throw new Error("El texto supera el límite de 10 MB.");
+  const bytes = new TextEncoder().encode(text).byteLength;
+  if (bytes > MAX_TEXT_FILE_BYTES) throw new Error("El texto supera el límite de 10 MB.");
+  validateTextContent(text);
+  return { name: "Texto pegado", text, bytes };
+}
+
 // TXT has no signature of its own. Reject known containers, decode strictly, and inspect all characters.
 export function decodePlainText(bytes: Uint8Array): string {
   checkSize(bytes.byteLength);
@@ -35,15 +54,10 @@ export function decodePlainText(bytes: Uint8Array): string {
   } catch {
     throw new Error("El archivo contiene datos binarios o una codificación no admitida. Guarda el TXT como UTF-8 o UTF-16 con BOM.");
   }
-  // NUL and control bytes inside the document are rejected, even after an otherwise valid text prefix.
-  // eslint-disable-next-line no-control-regex -- These characters are deliberately detected to reject binary content.
-  if (/[\u0000-\u0008\u000b\u000e-\u001f\u007f-\u009f]/u.test(text)) {
-    throw new Error("El archivo contiene caracteres de control o datos binarios; no es un TXT válido.");
-  }
+  validateTextContent(text);
   if (/^\s*(?:%PDF-|%!PS|\{\\rtf\d*\b|<\?xml\b|<!doctype\s+html\b|<html\b|<svg\b)/iu.test(text)) {
     throw new Error("El archivo contiene un documento con otro formato. Expórtalo como texto plano (.txt).");
   }
-  if (!text.trim()) throw new Error("El archivo no contiene texto para leer.");
   return text;
 }
 

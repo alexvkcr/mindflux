@@ -7,7 +7,7 @@ import { tokenize } from '../src/games/speed-reading/utils/tokenize.ts';
 import { createReadingSession } from '../src/games/speed-reading/readingSession.ts';
 import { highlightedParts, normalizeReadingText }
   from '../src/games/speed-reading/utils/characterReading.ts';
-import { decodePlainText, readPlainTextFile, MAX_TEXT_FILE_BYTES } from '../src/games/speed-reading/utils/plainTextFile.ts';
+import { decodePlainText, readPlainTextFile, readPastedText, MAX_TEXT_FILE_BYTES } from '../src/games/speed-reading/utils/plainTextFile.ts';
 import { buildWordDocument, readingCapacity, readingCombinations, closestCombination } from '../src/games/speed-reading/utils/pagedReading.ts';
 
 function harness(patch = {}) {
@@ -250,4 +250,20 @@ test('page navigation preserves pause and gives the selected page a full first-c
   assert.equal(h.session.getSnapshot().status, 'paused');
   assert.equal(h.session.getSnapshot().index, 0);
   h.session.resume(); h.advance(500); assert.equal(h.session.getSnapshot().index, 1);
+});
+
+
+test('pasted text preserves Unicode, paragraphs and literal markup without file decoding', () => {
+  const text = 'Árboles y pingüinos 🐕\n\nOtro párrafo.\t<html>texto literal</html>';
+  assert.deepEqual(readPastedText(text), { name: 'Texto pegado', text, bytes: new TextEncoder().encode(text).byteLength });
+  assert.equal(readPastedText('<!doctype html><script>alert(1)</script>').text, '<!doctype html><script>alert(1)</script>');
+});
+test('pasted text rejects empty and binary controls and applies the 10 MiB limit in actual UTF-8 bytes', () => {
+  for (const text of ['', ' \n\t', 'Texto\u0000final', 'Texto\u0085final']) assert.throws(() => readPastedText(text));
+  const ascii = 'a'.repeat(MAX_TEXT_FILE_BYTES);
+  assert.equal(readPastedText(ascii).bytes, MAX_TEXT_FILE_BYTES);
+  assert.throws(() => readPastedText(ascii + 'a'), /10 MB/);
+  const unicode = 'á'.repeat(MAX_TEXT_FILE_BYTES / 2);
+  assert.equal(readPastedText(unicode).bytes, MAX_TEXT_FILE_BYTES);
+  assert.throws(() => readPastedText(unicode + 'á'), /10 MB/);
 });

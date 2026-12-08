@@ -3,6 +3,7 @@ import type { ControlsState } from "../../components/ControlsBar";
 import { PrimaryButton } from "../../components/ui/PrimaryButton";
 import { ReadingControls } from "./components/ReadingControls";
 import { ReadingViewport } from "./components/ReadingViewport";
+import { PasteReadingText } from "./components/PasteReadingText";
 import { GuidedReadingExercise } from "./GuidedReadingExercise";
 import { ReadingViewportColumns } from "./ColumnReading/components/ReadingViewportColumns";
 import { useReadingSession } from "./hooks/useReadingSession";
@@ -69,6 +70,11 @@ export function ReadingExercise({ controls, onChange, onTimeout }: Props) {
         onChange={onChange} />}
 
       <div className={styles.upload} aria-busy={loadingText}>
+        <PasteReadingText disabled={controls.running || loadingText} onLoad={customReadingText => {
+          uploadRequest.current++;
+          setUploadError("");
+          onChange({ customReadingText, book: "custom", running: false });
+        }} />
         <label className={styles.uploadLabel}>
           <span>{loadingText ? "Comprobando TXT…" : "Cargar TXT propio"}</span>
           <input type="file" accept=".txt,text/plain" data-testid="reading-text-file" aria-describedby="reading-upload-help"
@@ -84,7 +90,7 @@ export function ReadingExercise({ controls, onChange, onTimeout }: Props) {
           <button type="button" disabled={controls.running || loadingText} onClick={() => {
             setUploadError("");
             onChange({ customReadingText: undefined, ...(book === "custom" ? { book: "quijote" } : {}) });
-          }}>Quitar TXT</button>
+          }}>Quitar texto</button>
         </div>}
         {uploadError && <p role="alert" className={styles.uploadError}>{uploadError}</p>}
       </div>

@@ -40,7 +40,7 @@ try {
     assert.equal(await page.getByTestId('reading-loaded-file').textContent(), 'Lectura propia.TXT');
     await page.getByRole('button', { name: 'Arranque', exact: true }).click();
     assert.equal(await input.isDisabled(), true);
-    assert.equal(await page.getByRole('button', { name: 'Quitar TXT', exact: true }).isDisabled(), true);
+    assert.equal(await page.getByRole('button', { name: 'Quitar texto', exact: true }).isDisabled(), true);
     if (value === 'guidedReading') {
       const visible = await page.locator('[data-guided-text]').textContent();
       assert.ok(normalized.startsWith(visible), 'the first page contains the start of the uploaded text');
@@ -106,7 +106,7 @@ try {
     assert.equal(await exercise.getAttribute('data-index'), '1');
     await page.getByRole('button', { name: value === 'guidedReading' ? 'Cerrar lector y detener' : 'Alto', exact: true }).click();
   }
-  await page.getByRole('button', { name: 'Quitar TXT', exact: true }).click();
+  await page.getByRole('button', { name: 'Quitar texto', exact: true }).click();
   assert.equal(await book.inputValue(), 'quijote');
   assert.equal(await book.locator('option[value="custom"]').count(), 0);
   assert.deepEqual(errors, []);
