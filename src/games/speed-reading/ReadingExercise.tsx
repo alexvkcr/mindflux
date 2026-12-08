@@ -51,7 +51,7 @@ export function ReadingExercise({ controls, onChange, onTimeout }: Props) {
   const text = useMemo(() => book === "custom" ? controls.customReadingText!.text
     : texts[book].map(fragment => fragment.text).join("\n\n"), [book, controls.customReadingText]);
   const { lines, snapshot, start, pause, resume, stop } = useReadingSession({ text: fullTextMode ? "" : text, charWidth, intervalMs,
-    durationMs: columnMode ? 45000 : 30000, loop: !columnMode,
+    durationMs: columnMode ? 45000 : 30000, loop: !columnMode && book !== "custom",
     running: !fullTextMode && controls.running && !loadingText, onFinished: onTimeout });
   const { stageRef, fontSize, columns, rows, referenceWidthEm, fixedWidthEm, columnGap, cueHeight } = useReadingLayout(lines, charWidth, columnMode);
   const metrics = useMemo(() => readingMetrics(intervalMs, wordCount, lines), [intervalMs, wordCount, lines]);
@@ -145,7 +145,7 @@ export function ReadingExercise({ controls, onChange, onTimeout }: Props) {
           {` ${wordCount} × ${number(metrics.blocksPerMinute)} ≈ ${number(metrics.referenceWpm)} palabras/min.`}</p>
         <p>La <strong>velocidad del texto</strong> usa la media de palabras reales por ciclo de la obra seleccionada, por eso es aproximada y puede
           diferir de la referencia. Ambas cifras describen la presentación del texto; no miden comprensión ni demuestran que lo hayas leído.</p>
-        <p>La lectura fija dura 30 segundos y repite el texto si se agota. La lectura en columnas termina a los 45 segundos o al acabar el texto.
+        <p>La lectura fija dura hasta 30 segundos; los textos propios terminan al acabar el texto y las obras predeterminadas se repiten si se agotan. La lectura en columnas termina a los 45 segundos o al acabar el texto.
           La pausa detiene tanto la cuenta atrás como el avance de los bloques.</p>
       </details>
       </>}
