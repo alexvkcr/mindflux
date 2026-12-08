@@ -36,7 +36,8 @@ control. Los archivos vacíos, binarios o documentos de otro formato renombrados
 como `.txt` se rechazan sin sustituir el texto cargado anteriormente.
 
 «Pegar texto» abre un campo nativo para Ctrl+V, Cmd+V o el menú Pegar del móvil.
-El texto se prepara sin mostrar el documento completo; «Usar texto» lo selecciona
+El campo muestra el texto y permite escribirlo, corregirlo o ampliarlo antes de
+cargarlo; «Usar texto» selecciona la versión editada
 para los tres lectores y «Cancelar» conserva el texto anterior. No se lee el
 portapapeles automáticamente ni se guarda el contenido fuera de la sesión.
 

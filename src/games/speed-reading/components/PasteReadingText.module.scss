@@ -12,6 +12,7 @@
   padding: 10px; background: #050507; color: #fff; border: 1px solid #666974; border-radius: 8px;
 }
 .field textarea::placeholder { color: #a4a7b0; }
+.dialog p.ready { padding: 8px 12px; border: 1px solid #65b5e5; border-radius: 8px; background: rgba(58, 169, 255, 0.12); color: #b6e2ff; font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 .actions button { min-height: 44px; padding: 8px 16px; }
 .actions button:disabled { opacity: 0.45; cursor: default; }

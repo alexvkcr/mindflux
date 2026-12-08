@@ -21,7 +21,7 @@
 .uploadLabel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.875rem; min-width: 0; max-width: 100%; }
 .uploadLabel input { max-width: 100%; min-width: 0; font: inherit; }
 .loadedText { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
-.loadedText span { overflow-wrap: anywhere; font-size: 0.85rem; }
+.loadedText span { overflow-wrap: anywhere; font-size: 0.95rem; font-weight: 600; color: #b6e2ff; background: rgba(58, 169, 255, 0.12); border: 1px solid #65b5e5; border-radius: 8px; padding: 8px 12px; }
 .upload p.uploadError { width: 100%; color: #ffb4b4; }
 .hint { margin: 0; color: vars.$text-dim; font-size: 0.9rem; line-height: 1.6; }
 .board { min-width: 0; padding: 12px; border: 1px solid vars.$border; border-radius: 12px; background: rgba(0, 0, 0, 0.18); }
