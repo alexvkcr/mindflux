@@ -2,17 +2,17 @@
 
 export interface ReadingViewportProps {
   line: string;
-  referenceWidthEm: number;
+  fixedWidthEm: number;
 }
 
-export function ReadingViewport({ line, referenceWidthEm }: ReadingViewportProps) {
+export function ReadingViewport({ line, fixedWidthEm }: ReadingViewportProps) {
   return (
     <div className={styles.viewport} data-testid="reading-viewport" aria-label="Bloque de lectura">
       <div
         className={styles.line}
         data-testid="reading-viewport-line"
       >
-        <span style={{ minWidth: `${referenceWidthEm}em` }}>{line}</span>
+        <span style={{ width: `${fixedWidthEm}em` }}>{line}</span>
       </div>
     </div>
   );

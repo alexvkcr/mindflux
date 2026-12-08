@@ -112,11 +112,18 @@ try {
     await page.clock.runFor(1); assert.equal(await index(), 1);
     assert.equal(await activeText(), lines[1]);
     await checkTextFits();
+    const firstLetterX = () => page.getByTestId('reading-viewport-line').evaluate(el => {
+      const text = el.querySelector('span').firstChild;
+      const range = document.createRange(); range.setStart(text, 0); range.setEnd(text, 1);
+      return range.getBoundingClientRect().left;
+    });
+    const fixedAnchor = mode === 'fixedReading' ? await firstLetterX() : null;
     let sawBottom = false, sawReturn = false, previousBottom = false;
     for (let i = 2; i <= 25; i++) {
       await page.clock.runFor(500);
       assert.equal(await index(), i);
       assert.equal(await activeText(), lines[i]);
+      if (mode === 'fixedReading') assert.ok(Math.abs(await firstLetterX() - fixedAnchor) < 0.5, 'every block starts at the same horizontal position');
       if (mode === 'columnReading') {
         const cue = await checkReturnCue();
         if (previousBottom && !cue.visible && cue.row === 0) sawReturn = true;

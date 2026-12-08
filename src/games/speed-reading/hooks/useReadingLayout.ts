@@ -7,7 +7,7 @@ const WRAP_CUE_HEIGHT_PX = 24;
 
 export function useReadingLayout(lines: string[], charWidth: number, columnMode: boolean) {
   const stageRef = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState({ fontSize: 20, columns: 1, rows: 1, referenceWidthEm: 0 });
+  const [layout, setLayout] = useState({ fontSize: 20, columns: 1, rows: 1, referenceWidthEm: 0, fixedWidthEm: 0 });
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -21,6 +21,7 @@ export function useReadingLayout(lines: string[], charWidth: number, columnMode:
     // Proportional fonts require measuring the complete strings, not counting zero glyphs.
     let widestBlock = referenceWidth;
     for (const line of new Set(lines)) widestBlock = Math.max(widestBlock, context.measureText(line).width);
+    const fixedWidthEm = widestBlock / 20;
     const measure = () => {
       const availableWidth = stage.clientWidth;
       if (availableWidth <= 0) return;
@@ -33,8 +34,8 @@ export function useReadingLayout(lines: string[], charWidth: number, columnMode:
       const rowHeight = fontSize * 1.7 + 16;
       const availableHeight = stage.clientHeight - WRAP_CUE_HEIGHT_PX - 8;
       const rows = columnMode ? Math.max(1, Math.min(10, Math.floor((availableHeight + 8) / (rowHeight + 8)))) : 1;
-      setLayout(previous => previous.fontSize === fontSize && previous.columns === columns && previous.rows === rows && previous.referenceWidthEm === referenceWidthEm
-        ? previous : { fontSize, columns, rows, referenceWidthEm });
+      setLayout(previous => previous.fontSize === fontSize && previous.columns === columns && previous.rows === rows && previous.referenceWidthEm === referenceWidthEm && previous.fixedWidthEm === fixedWidthEm
+        ? previous : { fontSize, columns, rows, referenceWidthEm, fixedWidthEm });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(stage);

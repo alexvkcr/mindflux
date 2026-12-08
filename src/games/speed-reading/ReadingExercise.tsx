@@ -52,7 +52,7 @@ export function ReadingExercise({ controls, onChange, onTimeout }: Props) {
   const { lines, snapshot, start, pause, resume, stop } = useReadingSession({ text: fullTextMode ? "" : text, charWidth, intervalMs,
     durationMs: columnMode ? 45000 : 30000, loop: !columnMode,
     running: !fullTextMode && controls.running && !loadingText, onFinished: onTimeout });
-  const { stageRef, fontSize, columns, rows, referenceWidthEm, columnGap, cueHeight } = useReadingLayout(lines, charWidth, columnMode);
+  const { stageRef, fontSize, columns, rows, referenceWidthEm, fixedWidthEm, columnGap, cueHeight } = useReadingLayout(lines, charWidth, columnMode);
   const metrics = useMemo(() => readingMetrics(intervalMs, wordCount, lines), [intervalMs, wordCount, lines]);
   const pageSize = rows * columns;
   const pageStart = Math.floor(snapshot.index / pageSize) * pageSize;
@@ -120,7 +120,7 @@ export function ReadingExercise({ controls, onChange, onTimeout }: Props) {
           {columnMode ? <ReadingViewportColumns grid={grid} rows={rows} columns={columns} columnGap={columnGap} referenceWidthEm={referenceWidthEm}
             cueHeight={cueHeight} hasNextPage={pageStart + pageSize < lines.length} reading={controls.running}
             highlightIdx={snapshot.index % pageSize} />
-            : <ReadingViewport line={lines[snapshot.index] ?? ""} referenceWidthEm={referenceWidthEm} />}
+            : <ReadingViewport line={lines[snapshot.index] ?? ""} fixedWidthEm={fixedWidthEm} />}
         </div>
       </div>
 
