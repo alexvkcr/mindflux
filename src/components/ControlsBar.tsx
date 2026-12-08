@@ -3,7 +3,7 @@ import { t } from "../i18n";
 import styles from "./ControlsBar.module.scss";
 import { PrimaryButton } from "./ui/PrimaryButton";
 import { useControlsPortalNode } from "../contexts/controlsPortal";
-import { EYE_MOVEMENT_MAX_LEVEL } from "../games/utils/speed";
+import { EYE_MOVEMENT_MAX_LEVEL, getIntervalMs } from "../games/utils/speed";
 import type { CustomReadingText } from "../games/speed-reading/utils/plainTextFile";
 
 export type CategoryKey = "eyeMovement" | "speedReading" | "visualField" | "reactionTime" | "math" | "memory";
@@ -174,7 +174,7 @@ export function ControlsBar(props: {
             >
               {Array.from({ length: levelMax }, (_, idx) => idx + 1).map((value) => (
                 <option key={value} value={value}>
-                  Nivel {value}
+                  Nivel {value} · {getIntervalMs(isIsoRhythm ? Math.min(value, DEFAULT_LEVEL_MAX) : value)} ms
                 </option>
               ))}
             </select>
