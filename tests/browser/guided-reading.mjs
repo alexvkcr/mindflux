@@ -46,8 +46,11 @@ async function checkPage(book, finished = false) {
       scroll: [el, body, el.querySelector('[data-reading]')].some(node => node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1),
       pageBounds: { left: pageBounds.left, right: pageBounds.right, top: pageBounds.top, bottom: pageBounds.bottom },
       locked: document.body.style.position === 'fixed' && document.documentElement.style.overflow === 'hidden',
+      inactiveColor: getComputedStyle(article).color,
       emphasis: article.querySelector('strong') && { color: getComputedStyle(article.querySelector('strong')).color,
         background: getComputedStyle(article.querySelector('strong')).backgroundColor,
+        weight: getComputedStyle(article.querySelector('strong')).fontWeight,
+        shadow: getComputedStyle(article.querySelector('strong')).boxShadow,
         stroke: parseFloat(getComputedStyle(article.querySelector('strong')).webkitTextStrokeWidth) },
     };
   });
@@ -65,7 +68,12 @@ async function checkPage(book, finished = false) {
     assert.equal(state.bold, characters.slice(state.start, state.end).join(''));
     assert.ok(state.start === 0 || characters[state.start - 1] === ' ', 'bold never starts inside a word');
     assert.ok(state.end === characters.length || characters[state.end - 1] === ' ', 'bold never ends inside a word');
-    assert.ok(state.emphasis.stroke >= 1); assert.notEqual(state.emphasis.background, 'rgba(0, 0, 0, 0)');
+    assert.equal(state.emphasis.color, 'rgb(255, 255, 255)');
+    assert.equal(state.inactiveColor, 'rgb(138, 141, 150)');
+    assert.equal(state.emphasis.stroke, 0);
+    assert.equal(state.emphasis.weight, '400');
+    assert.equal(state.emphasis.shadow, 'none');
+    assert.equal(state.emphasis.background, 'rgba(0, 0, 0, 0)');
   } else assert.equal(state.bold, '');
   return state;
 }

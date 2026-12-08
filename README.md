@@ -16,8 +16,9 @@ fija dura 30 segundos y la de columnas hasta 45 segundos o el final del texto.
 La pausa conserva el tiempo restante del bloque y de la sesión.
 
 El tercer ejercicio, «Lectura guiada por páginas», abre un diálogo que ocupa toda
-la pantalla y bloquea el scroll. Muestra un párrafo continuo por página, con una
-negrita de alto contraste que avanza al ritmo elegido. Cada ciclo resalta palabras
+la pantalla y bloquea el scroll. Muestra un párrafo continuo por página, con
+un tramo blanco sobre el resto del texto gris que avanza al ritmo elegido, sin
+fondo amarillo ni cambios de grosor. Cada ciclo resalta palabras
 completas dentro de una sola línea; una palabra larga se lee entera en su ciclo.
 Cada línea tiene como máximo 1, 2 o 3 ciclos y el presupuesto de caracteres
 seleccionado. Al cargar el texto y redimensionar se miden los glifos y la capacidad
