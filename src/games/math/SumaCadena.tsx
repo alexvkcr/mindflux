@@ -182,7 +182,7 @@ export function SumaCadena({ running, onTimeout, onRestart }: MathGameProps) {
 
   const handleValidate = () => {
     const guess = Number(userAnswer.trim());
-    if (!userAnswer.trim() || !Number.isInteger(guess)) {
+    if (!Number.isInteger(guess)) {
       setFeedback({ text: "Introduce una respuesta numerica.", ok: null });
       return;
     }

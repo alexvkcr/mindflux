@@ -43,7 +43,13 @@ try {
   await button('Reiniciar').click();
   await session.getByText('Comenzando en', { exact: true }).waitFor();
   assert.equal(await session.locator('[data-sum-history]').count(), 0);
-  await button('Alto').click();
+  await session.getByPlaceholder('Introduce la suma').waitFor({ timeout: 20000 });
+  assert.equal(await session.getByPlaceholder('Introduce la suma').inputValue(), '');
+  await button('Validar').click();
+  await button('Reiniciar').waitFor();
+  await session.getByText('Incorrecto. Tu respuesta: 0. La suma correcta era 200.', { exact: true }).waitFor();
+  assert.equal(await session.locator('[data-sum-history] li').count(), 50);
+  await button('Cerrar').click();
   await session.waitFor({ state: 'detached' });
   assert.equal(await page.locator('select').nth(2).inputValue(), '9');
   assert.equal(await page.locator('select').nth(3).inputValue(), '14');
