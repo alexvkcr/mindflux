@@ -79,6 +79,8 @@ export function GameCanvas({
     onChange({ running: false });
   }, [onChange]);
 
+  const handleRestart = useCallback(() => onChange({ running: true }), [onChange]);
+
   const isReadingGame = controls.category === "speedReading";
   const isCellsGame = controls.category === "eyeMovement" && controls.game === "cells";
   const shouldGrowWithContent =
@@ -169,23 +171,23 @@ export function GameCanvas({
         )}
 
         {controls.category === "math" && controls.game === "mathChain" && (
-          <SumaCadena running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} />
+          <SumaCadena running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} onRestart={handleRestart} />
         )}
 
         {controls.category === "math" && controls.game === "mentalCount" && (
-          <CuentaMental running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} />
+          <CuentaMental running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} onRestart={handleRestart} />
         )}
 
         {controls.category === "math" && controls.game === "hiLoCount" && (
-          <ConteoHiLo running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} />
+          <ConteoHiLo running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} onRestart={handleRestart} />
         )}
 
         {controls.category === "math" && controls.game === "hiLoCountCards" && (
-          <ConteoHiLoConCartas running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} />
+          <ConteoHiLoConCartas running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} onRestart={handleRestart} />
         )}
 
         {controls.category === "math" && controls.game === "hiLoTable" && (
-          <MesaHiLo running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} />
+          <MesaHiLo running={controls.running} boardW={boardW} boardH={boardH} onTimeout={handleTimeout} onRestart={handleRestart} />
         )}
 
         {controls.category === "reactionTime" && controls.game === "quickReflex" && (

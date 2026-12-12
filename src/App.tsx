@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import "./App.css";
 import styles from "./App.module.scss";
 import { Header } from "./components/Header";
@@ -49,7 +49,7 @@ function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [controls.category]);
 
-  const handleControlsChange = (next: Partial<ControlsState>) => {
+  const handleControlsChange = useCallback((next: Partial<ControlsState>) => {
     setControls((prev) => {
       const changesMemoryCategory =
         next.category !== undefined &&
@@ -66,7 +66,7 @@ function App() {
         ...(changesMemoryCategory || changesCells ? { running: false } : {})
       };
     });
-  };
+  }, []);
 
   return (
     <ControlsPortalProvider>

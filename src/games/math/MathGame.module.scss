@@ -276,3 +276,66 @@
     width: 100%;
   }
 }
+
+/* The visual viewport also follows the mobile keyboard. */
+.session {
+  position: fixed; inset: 0 auto auto 0; z-index: 1100;
+  width: 100%; height: 100dvh; background: #101015;
+  padding: clamp(8px, 2vw, 20px); gap: 8px; overflow: hidden;
+  container-type: size; outline: none; align-items: center;
+}
+.session > * { width: min(100%, 900px); min-width: 0; }
+.sessionHeader, .sessionActions {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; flex: 0 0 auto;
+}
+.sessionHeader h2 { font-size: clamp(1rem, 3vw, 1.25rem); margin: 0; line-height: 1.2; }
+.sessionActions { justify-content: flex-end; width: auto; }
+.sessionActions button { white-space: nowrap; min-height: 36px; width: auto; }
+.session .topBar { flex: 0 0 auto; gap: 6px; flex-wrap: nowrap; align-items: center; }
+.session .badges { flex: 1 1 auto; width: auto; gap: 4px; }
+.session .badge { flex: 0 1 auto; padding: 3px 8px; font-size: .82rem; }
+.session .explanationBtn { width: auto; flex: 0 0 auto; font-size: .85rem; }
+.session .instructions { margin: 0; flex: 0 0 auto; }
+.session .board {
+  flex: 1 1 0; min-height: 0; height: auto;
+  padding: clamp(6px, 2vw, 16px); flex-direction: column; gap: 6px; overflow: hidden;
+}
+.session .board > div { max-width: 100%; }
+.session .board p { margin: 0; }
+.session .digitDisplay, .session .numberDisplay, .session .cardDisplay {
+  font-size: clamp(34px, min(12vw, 26cqh), 140px); line-height: 1.1;
+}
+.session .countdownNumber { font-size: clamp(40px, min(20vw, 30cqh), 150px); }
+.session .cardStage { height: min(350px, 46cqh); }
+.session .inputRow { gap: 8px; }
+.session .inputRow input { max-width: 100%; box-sizing: border-box; }
+.session .responseButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.session .responseButtons button { width: 100%; padding: 8px; min-height: 42px; line-height: 1.15; font-size: .9rem; }
+.session .responseButtons button:first-child { grid-column: 1 / -1; }
+.session [data-hi-lo-table] { flex: 1 1 0; height: auto; min-height: 0; }
+.sumResult { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-height: 0; height: 100%; }
+.sumResult h3 { margin: 0; font-size: 1rem; }
+.sumHistory {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0; padding: 0 12px 0 36px; text-align: left; font-variant-numeric: tabular-nums;
+}
+.sumHistory li { padding: 7px 4px; text-align: center; border-bottom: 1px solid #ffffff20; }
+@container (max-height: 480px) {
+  .session .instructions { display: none; }
+  .session .badge { font-size: .75rem; }
+  .session .cardStage { height: min(260px, 43cqh); }
+  .session .inputRow { gap: 5px; }
+  .session .responseButtons button { min-height: 36px; padding: 5px; }
+}
+@container (max-height: 340px) {
+  .session .badges { display: none; }
+  .session .topBar { justify-content: flex-end; }
+  .session .board { padding: 4px; gap: 4px; }
+  .session .responseButtons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .session .responseButtons button:first-child { grid-column: auto; }
+  .session .responseButtons button { font-size: .78rem; min-height: 32px; }
+  .session .helperText, .session .countInfo { font-size: .78rem; }
+  .session .inputRow input { padding: 6px 8px; }
+  .session .cardStage { height: min(180px, 38cqh); }
+}

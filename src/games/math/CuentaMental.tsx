@@ -1,3 +1,4 @@
+import { MathSession } from "./components/MathSession";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./MathGame.module.scss";
 import controlStyles from "../reaction/ReactionControls.module.scss";
@@ -13,12 +14,13 @@ interface MathGameProps {
   boardW: number;
   boardH: number;
   onTimeout: () => void;
+  onRestart: () => void;
 }
 
 type Phase = "idle" | "countdown" | "show" | "answer" | "cooldown" | "ended";
 
 
-export function CuentaMental({ running, onTimeout }: MathGameProps) {
+export function CuentaMental({ running, onTimeout, onRestart }: MathGameProps) {
   const [blockSize, setBlockSize] = useState(BLOCK_SIZE_OPTIONS[1]);
   const [speedLevel, setSpeedLevel] = useState(5);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -225,7 +227,7 @@ export function CuentaMental({ running, onTimeout }: MathGameProps) {
   const showProgressBar = phase === "show" && currentValue !== null;
 
   return (
-    <div className={styles.container}>
+    <MathSession title={"Cuenta mental 1-0-(-1)"} running={running} finished={phase === "ended"} onRestart={onRestart} onClose={() => { if (running) onTimeout(); else resetState(); }}>
       <div className={styles.topBar}>
         <div className={styles.badges}>
           <span className={styles.badge}>Bloque: {blockSize} numeros</span>
@@ -289,6 +291,6 @@ export function CuentaMental({ running, onTimeout }: MathGameProps) {
           <li>Configura el tamano del bloque y la velocidad de aparicion antes de comenzar.</li>
         </ul>
       </Modal>
-    </div>
+    </MathSession>
   );
 }

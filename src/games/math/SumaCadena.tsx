@@ -1,3 +1,5 @@
+import { buildSumHistory } from "./sumHistory";
+import { MathSession } from "./components/MathSession";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./MathGame.module.scss";
 import controlStyles from "../reaction/ReactionControls.module.scss";
@@ -12,16 +14,18 @@ interface MathGameProps {
   boardW: number;
   boardH: number;
   onTimeout: () => void;
+  onRestart: () => void;
 }
 
 type Stage = "idle" | "countdown" | "show" | "input" | "result";
 
-export function SumaCadena({ running, onTimeout }: MathGameProps) {
+export function SumaCadena({ running, onTimeout, onRestart }: MathGameProps) {
   const [quantityLevel, setQuantityLevel] = useState(3);
   const [speedLevel, setSpeedLevel] = useState(3);
   const [stage, setStage] = useState<Stage>("idle");
   const [currentDigit, setCurrentDigit] = useState<number | null>(null);
   const [digitsShown, setDigitsShown] = useState(0);
+  const [sequence, setSequence] = useState<number[]>([]);
   const [userAnswer, setUserAnswer] = useState("");
   const [feedback, setFeedback] = useState<{ text: string; ok: boolean | null }>({ text: "", ok: null });
   const [explanationOpen, setExplanationOpen] = useState(false);
@@ -48,6 +52,7 @@ export function SumaCadena({ running, onTimeout }: MathGameProps) {
   const resetGame = useCallback(() => {
     clearTimer();
     setStage("idle");
+    setSequence([]);
     setCurrentDigit(null);
     setDigitsShown(0);
     setUserAnswer("");
@@ -90,6 +95,7 @@ export function SumaCadena({ running, onTimeout }: MathGameProps) {
     setUserAnswer("");
     setDigitsShown(0);
     const nextSequence = Array.from({ length: digitsCount }, () => Math.floor(Math.random() * 10));
+    setSequence(nextSequence);
     totalRef.current = nextSequence.reduce((sum, digit) => sum + digit, 0);
     runSequence(nextSequence);
   }, [clearTimer, digitsCount, runSequence]);
@@ -97,6 +103,7 @@ export function SumaCadena({ running, onTimeout }: MathGameProps) {
   const startCountdown = useCallback(() => {
     clearTimer();
     setStage("countdown");
+    setSequence([]);
     setCurrentDigit(null);
     setDigitsShown(0);
     setUserAnswer("");
@@ -175,7 +182,7 @@ export function SumaCadena({ running, onTimeout }: MathGameProps) {
 
   const handleValidate = () => {
     const guess = Number(userAnswer.trim());
-    if (Number.isNaN(guess)) {
+    if (!userAnswer.trim() || !Number.isInteger(guess)) {
       setFeedback({ text: "Introduce una respuesta numerica.", ok: null });
       return;
     }
@@ -193,7 +200,7 @@ export function SumaCadena({ running, onTimeout }: MathGameProps) {
   const displayDigit = currentDigit ?? "";
 
   return (
-    <div className={styles.container}>
+    <MathSession title={"Suma en cadena"} running={running} finished={stage === "result"} onRestart={onRestart} onClose={() => { if (running) onTimeout(); else resetGame(); }}>
       <div className={styles.topBar}>
         <div className={styles.badges}>
           <span className={styles.badge}>Numeros: {digitsCount}</span>
@@ -240,9 +247,15 @@ export function SumaCadena({ running, onTimeout }: MathGameProps) {
         )}
 
         {stage === "result" && (
-          <p className={feedback.ok === null ? styles.feedbackNeutral : feedback.ok ? styles.feedbackOk : styles.feedbackFail}>
-            {feedback.text}
-          </p>
+          <div className={styles.sumResult}>
+            <p role="status" className={feedback.ok === null ? styles.feedbackNeutral : feedback.ok ? styles.feedbackOk : styles.feedbackFail}>{feedback.text}</p>
+            <h3 id="sum-history-title">Historial de operaciones</h3>
+            <ol className={styles.sumHistory} aria-labelledby="sum-history-title" tabIndex={0} data-sum-history>
+              {buildSumHistory(sequence).map(({ previous, value, total }, index) => (
+                <li key={index}><span>{previous} + {value} = </span><strong>{total}</strong></li>
+              ))}
+            </ol>
+          </div>
         )}
 
         {stage === "idle" && <p className={styles.helperText}>Pulsa "Arranque" para comenzar una nueva cadena.</p>}
@@ -255,6 +268,6 @@ export function SumaCadena({ running, onTimeout }: MathGameProps) {
           <li>Configura cuantas cifras apareceran y la velocidad entre ellas antes de comenzar.</li>
         </ul>
       </Modal>
-    </div>
+    </MathSession>
   );
 }

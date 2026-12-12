@@ -49,3 +49,11 @@
 .status { text-align: center; margin: 0; }
 .feedback { text-align: center; margin: 0; color: #f4e2ac; }
 .controls :focus-visible { outline: 2px solid #5ce69b; outline-offset: 3px; }
+
+[data-math-session] .overlay { overflow: hidden; gap: 6px; padding: 6px; }
+[data-math-session] .overlay p { margin: 0; }
+@container (max-height: 340px) {
+  [data-math-session] .overlay { gap: 3px; padding: 3px; }
+  [data-math-session] .overlay p, [data-math-session] .overlay label { font-size: .8rem; }
+  [data-math-session] .status, [data-math-session] .feedback { font-size: .8rem; }
+}

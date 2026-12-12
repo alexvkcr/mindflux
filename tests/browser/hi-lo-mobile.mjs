@@ -138,6 +138,7 @@ try {
   delayed = false;
   await page.getByRole('button', { name: 'Arranque', exact: true }).click();
   await page.locator('canvas[role="img"]').waitFor({ timeout: 15000 });
+  await page.getByRole('button', { name: 'Alto', exact: true }).click();
   await page.locator('select').nth(1).selectOption('hiLoCount');
   await page.waitForFunction(() => window.cardMetrics.activeBytes === 0);
   assert.deepEqual(errors, []);

@@ -111,3 +111,7 @@ node tests/browser/mobile-reaction.mjs
 ```
 
 La prueba cubre el signo negativo, el rechazo de respuestas vacías, los botones Z/X, toques anticipados, el fallback touchstart, respuestas duplicadas y la tecla 0 en perfiles móviles Android/iPhone. La emulación no sustituye una prueba en dispositivos físicos.
+
+## Juegos matemáticos: viewport y reinicio
+
+`node tests/browser/math-session.mjs` comprueba Suma en cadena en móvil, el historial de 50 operaciones, el reinicio sin cambiar los parámetros y el cierre. Comprueba también las tres opciones existentes de Cuenta mental y Conteo Hi-Lo, incluidos los conteos con imágenes y Mesa Hi-Lo. Usa las mismas variables de Playwright indicadas arriba. La prueba de navegador no sustituye la del teclado físico de Android/iPhone.

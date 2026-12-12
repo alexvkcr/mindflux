@@ -1,3 +1,4 @@
+import { MathSession } from "./components/MathSession";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useRegisterControlsPortal } from '../../contexts/controlsPortal';
@@ -73,7 +74,7 @@ function TableCanvas({ view, config }: { view: TableView; config: TableConfig })
   return <canvas ref={canvasRef} role="img" aria-label={description} aria-hidden={view.phase !== 'show'} />;
 }
 
-export function MesaHiLo({ running, onTimeout }: { running: boolean; boardW: number; boardH: number; onTimeout: () => void }) {
+export function MesaHiLo({ running, onTimeout, onRestart }: { running: boolean; boardW: number; boardH: number; onTimeout: () => void; onRestart: () => void }) {
   const [config, setConfig] = useState<TableConfig>(DEFAULT_TABLE_CONFIG);
   const [view, setView] = useState(initialTableView);
   const [answer, setAnswer] = useState('');
@@ -124,7 +125,7 @@ export function MesaHiLo({ running, onTimeout }: { running: boolean; boardW: num
   const status = <p role="status">{view.loadError ? 'No se pudieron preparar las cartas.' :
     view.total > 0 && view.loaded === view.total ? 'Siguiente tanda lista' : `Preparando cartas… ${view.loaded}/${view.total}`}</p>;
   const retry = view.loadError && <button type="button" onClick={() => session.current?.retry()}>Reintentar</button>;
-  return <div className={common.container}>
+  return <MathSession title="Mesa Hi-Lo" running={running} finished={view.phase === 'ended'} onRestart={onRestart} onClose={() => { if (running) onTimeout(); else setView(initialTableView()); }}>
     <div className={common.topBar}>
       <div className={common.badges}>
         <span className={common.badge}>{config.seats.length} jugadores · {config.handSize} cartas por mano</span>
@@ -166,5 +167,5 @@ export function MesaHiLo({ running, onTimeout }: { running: boolean; boardW: num
       <p>«No lo sé» revela la cuenta y permite continuar. Una respuesta incorrecta no cambia la cuenta real. El mazo se vuelve a barajar al agotarse.</p>
       <p>Las imágenes se preparan antes de comenzar. Hay 3 segundos de cuenta atrás inicial y 5 al continuar una tanda. Ajusta rondas, manos, jugadores y tiempos antes de arrancar. En móvil, la orientación horizontal facilita leer las manos largas.</p>
     </Modal>
-  </div>;
+  </MathSession>;
 }

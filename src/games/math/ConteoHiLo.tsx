@@ -1,3 +1,4 @@
+import { MathSession } from "./components/MathSession";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import styles from "./MathGame.module.scss";
@@ -60,6 +61,7 @@ interface MathGameProps {
   boardW: number;
   boardH: number;
   onTimeout: () => void;
+  onRestart: () => void;
 }
 
 type Phase = "idle" | "preparing" | "loadError" | "countdown" | "show" | "answer" | "cooldown" | "ended";
@@ -80,7 +82,7 @@ interface ConteoHiLoProps extends MathGameProps {
   useCardImages?: boolean;
 }
 
-export function ConteoHiLo({ running, onTimeout, useCardImages = false }: ConteoHiLoProps) {
+export function ConteoHiLo({ running, onTimeout, onRestart, useCardImages = false }: ConteoHiLoProps) {
   const [shoeSize, setShoeSize] = useState(SHOE_OPTIONS[0].value);
   const [blockSize, setBlockSize] = useState(BLOCK_SIZE_OPTIONS[1]);
   const [speedLevel, setSpeedLevel] = useState(5);
@@ -453,7 +455,7 @@ export function ConteoHiLo({ running, onTimeout, useCardImages = false }: Conteo
   const showProgressBar = phase === "show" && currentCard !== null;
 
   return (
-    <div className={styles.container}>
+    <MathSession title={useCardImages ? "Conteo Hi-Lo con cartas" : "Conteo Hi-Lo"} running={running} finished={phase === "ended"} onRestart={onRestart} onClose={() => { if (running) onTimeout(); else resetState(); }}>
       <div className={styles.topBar}>
         <div className={styles.badges}>
           <span className={styles.badge}>Mazos: {shoeSize}</span>
@@ -548,7 +550,7 @@ export function ConteoHiLo({ running, onTimeout, useCardImages = false }: Conteo
           </>}
         </ul>
       </Modal>
-    </div>
+    </MathSession>
   );
 }
 

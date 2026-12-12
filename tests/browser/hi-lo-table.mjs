@@ -63,7 +63,7 @@ try {
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 100, downloadThroughput: 500000, uploadThroughput: 500000 });
   await start(); await phase('countdown');
-  assert.equal(await page.getByRole('spinbutton', { name: 'Cartas por mano', exact: true }).isDisabled(), true);
+  assert.equal(await page.locator('input[aria-label="Cartas por mano"]').isDisabled(), true);
   await phase('answer');
   let m = await page.evaluate(() => window.tableMetrics);
   let shows = m.states.filter(s => s.phase === 'show');
@@ -89,10 +89,13 @@ try {
   await page.getByText(`Correcto. Cuenta actual: ${countOf(m.states)}.`, { exact: true }).waitFor();
   await page.getByText('Fin de la partida en 5 segundos…', { exact: true }).waitFor();
   await phase('ended');
+  await page.getByRole('button', { name: 'Reiniciar', exact: true }).waitFor();
   await page.getByText(`Correcto. Cuenta actual: ${countOf(m.states)}.`, { exact: true }).waitFor();
   await page.waitForFunction(() => window.tableMetrics.bytes === 0);
   console.log(JSON.stringify({ scenario: 'mobile cold cache, 40 cards, accumulated continuation', peakMiB: m.peak / 1048576,
     exposureMs: [gap.time - shows[0].time, answer.time - shows[1].time], gapMs: shows[1].time - gap.time }));
+
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
 
   // Error and retry must not skip the planned first tanda.
   await setCount('Rondas por respuesta', 1);
@@ -121,9 +124,9 @@ try {
   await page.locator('select').nth(2).selectOption('10000');
   await start(); await phase('show');
   if (process.env.SCREENSHOT_PATH) await page.locator('[data-hi-lo-table]').screenshot({ path: process.env.SCREENSHOT_PATH });
+  await stop();
   await page.locator('select').nth(1).selectOption('hiLoCount');
   await page.waitForFunction(() => window.tableMetrics.bytes === 0);
-  await stop();
   assert.deepEqual(errors, []);
   console.log('PASS: controls, three responses, retry, stop/restart, unmount, memory release; no page errors.');
 } catch (error) {
